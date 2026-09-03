@@ -103,24 +103,30 @@ export default function BlogDetails() {
       
       {/* Author Details */}
       <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
-        <div style={{ 
-          width: "50px", height: "50px", borderRadius: "50%", 
-          backgroundColor: "var(--background)", overflow: "hidden", 
-          display: "flex", alignItems: "center", justifyContent: "center",
-          border: "1px solid var(--border-color)"
-        }}>
-          {author.profileImage ? (
-            <img src={author.profileImage} alt={author.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          ) : (
-            <span style={{ fontSize: "1.5rem", color: "var(--text-muted)" }}>{author.name.charAt(0).toUpperCase()}</span>
-          )}
-        </div>
-        <div>
-          <p style={{ fontWeight: 600, fontSize: "1.1rem", margin: 0 }}>{author.name}</p>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: 0 }}>
-            Published on {new Date(blog.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
-          </p>
-        </div>
+        <Link href={`/author/${author.id}`} style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "1rem", color: "inherit" }}>
+          <div style={{ 
+            width: "50px", height: "50px", borderRadius: "50%", 
+            backgroundColor: "var(--background)", overflow: "hidden", 
+            display: "flex", alignItems: "center", justifyContent: "center",
+            border: "1px solid var(--border-color)"
+          }}>
+            {author.profileImage ? (
+              <img src={author.profileImage} alt={author.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              <span style={{ fontSize: "1.5rem", color: "var(--text-muted)" }}>{author.name.charAt(0).toUpperCase()}</span>
+            )}
+          </div>
+          <div>
+            <p style={{ fontWeight: 600, fontSize: "1.1rem", margin: 0, textDecoration: "underline transparent", transition: "text-decoration 0.2s" }} 
+               onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
+               onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'underline transparent'}>
+              {author.name}
+            </p>
+            <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: 0 }}>
+              Published on {new Date(blog.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+            </p>
+          </div>
+        </Link>
       </div>
 
       {/* Content */}
