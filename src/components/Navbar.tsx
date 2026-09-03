@@ -17,7 +17,16 @@ export default function Navbar() {
           
           {user ? (
             <>
-              <Link href="/blogs/create">Create Blog</Link>
+              <Link href="/blogs/create" style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--primary)",
+                padding: "0.5rem 1.2rem",
+                borderRadius: "6px",
+                fontWeight: 500,
+                transition: "opacity 0.2s"
+              }}>
+                Create Blog
+              </Link>
               <Link href="/profile">Profile</Link>
               <button 
                 onClick={logout} 
@@ -26,8 +35,14 @@ export default function Navbar() {
                   border: "none", 
                   cursor: "pointer", 
                   padding: "0.5rem 1rem", 
-                  fontSize: "1rem" 
-                }}>
+                  fontSize: "1rem",
+                  color: "var(--text-muted)",
+                  fontWeight: 500,
+                  transition: "color 0.2s"
+                }}
+                onMouseOver={(e) => e.currentTarget.style.color = "var(--text-main)"}
+                onMouseOut={(e) => e.currentTarget.style.color = "var(--text-muted)"}
+              >
                 Logout
               </button>
             </>
