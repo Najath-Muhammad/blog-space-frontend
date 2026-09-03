@@ -22,24 +22,28 @@ export default function Profile() {
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [stats, setStats] = useState({ followers: 0, following: 0 });
   const [loadingBlogs, setLoadingBlogs] = useState(true);
   const [deleteBlogId, setDeleteBlogId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const fetchBlogs = async () => {
+    const fetchData = async () => {
+      if (!user) return;
       try {
-        const data = await apiFetch('/blogs/me');
-        setBlogs(data);
+        const [blogsData, statsData] = await Promise.all([
+          apiFetch('/blogs/me'),
+          apiFetch(`/users/${user.id}/follow-stats`)
+        ]);
+        setBlogs(blogsData);
+        setStats(statsData);
       } catch (error) {
-        console.error("Failed to fetch blogs:", error);
+        console.error("Failed to fetch profile data:", error);
       } finally {
         setLoadingBlogs(false);
       }
     };
-    if (user) {
-      fetchBlogs();
-    }
+    fetchData();
   }, [user]);
 
   const handleUpdateProfile = async (formData: FormData) => {
@@ -94,6 +98,13 @@ export default function Profile() {
           <div style={{ flex: 1 }}>
             <h1 style={{ marginBottom: "0.5rem" }}>{user.name}</h1>
             <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>{user.email}</p>
+            
+            {/* Follow Stats */}
+            <div style={{ display: "flex", gap: "1.5rem", color: "var(--text-muted)", marginBottom: "1.5rem", fontSize: "1.05rem" }}>
+              <span><strong style={{ color: "var(--text-main)" }}>{stats.followers}</strong> Followers</span>
+              <span><strong style={{ color: "var(--text-main)" }}>{stats.following}</strong> Following</span>
+            </div>
+
             <button 
               onClick={() => setIsEditing(true)}
               style={{
