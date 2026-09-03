@@ -4,6 +4,8 @@ import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
+import { z } from "zod";
+import { loginSchema } from "@/validators/auth.validator";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -18,14 +20,20 @@ export default function Login() {
     setLoading(true);
 
     try {
+      const validatedData = loginSchema.parse({ email, password });
+
       const loginResponse = await apiFetch("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(validatedData),
       });
       
       login(loginResponse);
     } catch (err: any) {
-      setError(err.message || "Login failed");
+      if (err instanceof z.ZodError) {
+        setError(err.errors[0].message);
+      } else {
+        setError(err.message || "Login failed");
+      }
     } finally {
       setLoading(false);
     }
