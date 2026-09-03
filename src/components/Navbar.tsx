@@ -54,7 +54,8 @@ export default function Navbar() {
   return (
     <nav className="navbar" style={{ padding: "1rem 0", position: "relative", borderBottom: "1px solid var(--border-color)", backgroundColor: "var(--background)", zIndex: 50 }}>
       <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Link href="/" className="navbar-brand" style={{ fontSize: "1.5rem", fontWeight: 800, textDecoration: "none", color: "var(--text-main)", letterSpacing: "-0.02em" }}>
+        <Link href="/" className="navbar-brand" style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontSize: "1.5rem", fontWeight: 800, textDecoration: "none", color: "var(--text-main)", letterSpacing: "-0.02em" }}>
+          <img src="/logo.png" alt="BlogSpace Logo" style={{ width: "32px", height: "32px", borderRadius: "8px" }} />
           BlogSpace
         </Link>
         <div className="navbar-links" style={{ display: "flex", alignItems: "center", gap: "1.5rem" }}>
