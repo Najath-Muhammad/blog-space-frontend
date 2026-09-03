@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { apiFetch } from "@/lib/api";
+import { BlogService } from "@/services/blog.service";
 import { useAuth } from "@/context/AuthContext";
 
 export default function EditBlog() {
@@ -28,7 +28,7 @@ export default function EditBlog() {
     const fetchBlog = async () => {
       try {
         const id = params.id as string;
-        const data = await apiFetch(`/blogs/${id}`);
+        const data = await BlogService.getBlogById(id);
         
         // Authorization check
         const authorId = typeof data.author === "object" ? data.author.id : data.author;
@@ -79,10 +79,7 @@ export default function EditBlog() {
         formData.append("image", imageFile);
       }
 
-      await apiFetch(`/blogs/${params.id}`, {
-        method: "PATCH",
-        body: formData,
-      });
+      await BlogService.updateBlog(params.id as string, formData);
 
       router.push(`/blogs/${params.id}`);
     } catch (err) {
@@ -95,9 +92,7 @@ export default function EditBlog() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      await apiFetch(`/blogs/${params.id}`, {
-        method: "DELETE",
-      });
+      await BlogService.deleteBlog(params.id as string);
       router.refresh();
       router.push("/profile");
     } catch (err) {

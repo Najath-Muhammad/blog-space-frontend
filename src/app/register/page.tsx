@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { AuthService } from "@/services/auth.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { registerSchema } from "@/validators/auth.validator";
@@ -32,16 +32,10 @@ export default function Register() {
       }
 
       // Register (Don't send confirmPassword to backend)
-      await apiFetch("/auth/register", {
-        method: "POST",
-        body: JSON.stringify({ name: validationResult.data.name, email: validationResult.data.email, password: validationResult.data.password }),
-      });
+      await AuthService.register({ name: validationResult.data.name, email: validationResult.data.email, password: validationResult.data.password });
 
       // Auto login after register
-      const loginResponse = await apiFetch("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email: validationResult.data.email, password: validationResult.data.password }),
-      });
+      const loginResponse = await AuthService.login({ email: validationResult.data.email, password: validationResult.data.password });
       
       login(loginResponse);
     } catch (err) {

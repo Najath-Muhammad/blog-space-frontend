@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
+import { BlogService } from "@/services/blog.service";
+import { FollowService } from "@/services/follow.service";
+import { UserService } from "@/services/user.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 
@@ -50,9 +52,9 @@ export default function AuthorProfile() {
     const fetchAuthorData = async () => {
       try {
         const [authorData, statsData, blogsData] = await Promise.all([
-          apiFetch(`/users/${authorId}/public`),
-          apiFetch(`/users/${authorId}/follow-stats`),
-          apiFetch(`/blogs/author/${authorId}`)
+          UserService.getPublicProfile(authorId),
+          FollowService.getFollowStats(authorId),
+          BlogService.getBlogsByAuthor(authorId)
         ]);
 
         setAuthor(authorData);
@@ -60,7 +62,7 @@ export default function AuthorProfile() {
         setBlogs(blogsData);
 
         if (user) {
-          const followStatus = await apiFetch(`/users/${authorId}/follow-status`);
+          const followStatus = await FollowService.checkFollowStatus(authorId);
           setIsFollowing(followStatus.isFollowing);
         }
       } catch (err) {
@@ -95,9 +97,9 @@ export default function AuthorProfile() {
 
     try {
       if (wasFollowing) {
-        await apiFetch(`/users/${authorId}/follow`, { method: 'DELETE' });
+        await FollowService.unfollowUser(authorId);
       } else {
-        await apiFetch(`/users/${authorId}/follow`, { method: 'POST' });
+        await FollowService.followUser(authorId);
       }
     } catch (err) {
       console.error("Failed to toggle follow status", err);

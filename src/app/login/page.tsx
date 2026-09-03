@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { AuthService } from "@/services/auth.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { z } from "zod";
@@ -28,10 +28,7 @@ export default function Login() {
         return;
       }
 
-      const loginResponse = await apiFetch("/auth/login", {
-        method: "POST",
-        body: JSON.stringify(validationResult.data),
-      });
+      const loginResponse = await AuthService.login({ email, password });
 
       login(loginResponse);
     } catch (err) {

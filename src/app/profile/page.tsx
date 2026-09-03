@@ -3,7 +3,9 @@
 import { useState } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
-import { apiFetch } from "@/lib/api";
+import { BlogService } from "@/services/blog.service";
+import { FollowService } from "@/services/follow.service";
+import { UserService } from "@/services/user.service";
 import EditProfileModal from "@/components/EditProfileModal";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -32,8 +34,8 @@ export default function Profile() {
       if (!user) return;
       try {
         const [blogsData, statsData] = await Promise.all([
-          apiFetch('/blogs/me'),
-          apiFetch(`/users/${user.id}/follow-stats`)
+          BlogService.getMyBlogs(),
+          FollowService.getFollowStats(user.id)
         ]);
         setBlogs(blogsData);
         setStats(statsData);
@@ -48,10 +50,7 @@ export default function Profile() {
 
   const handleUpdateProfile = async (formData: FormData) => {
     try {
-      const updatedUser = await apiFetch('/users/profile', {
-        method: 'PATCH',
-        body: formData,
-      });
+      const updatedUser = await UserService.updateProfile(formData);
       updateUser(updatedUser);
     } catch (error) {
       console.error("Failed to update profile", error);
@@ -63,9 +62,7 @@ export default function Profile() {
     if (!deleteBlogId) return;
     setDeleting(true);
     try {
-      await apiFetch(`/blogs/${deleteBlogId}`, {
-        method: "DELETE",
-      });
+      await BlogService.deleteBlog(deleteBlogId);
       setBlogs(blogs.filter(b => b.id !== deleteBlogId));
       setDeleteBlogId(null);
     } catch (err) {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { apiFetch } from '../lib/api';
+import { AuthService } from '../services/auth.service';
 import { useRouter } from 'next/navigation';
 
 interface User {
@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const userData = await apiFetch('/auth/me');
+        const userData = await AuthService.getMe();
         setUser(userData);
       } catch (_) {
         setUser(null);
@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     try {
-      await apiFetch('/auth/logout', { method: 'POST' });
+      await AuthService.logout();
     } catch (error) {
       console.error(error);
     } finally {

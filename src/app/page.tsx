@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { apiFetch } from "@/lib/api";
+import { BlogService } from "@/services/blog.service";
 import { useAuth } from "@/context/AuthContext";
 
 interface Author {
@@ -32,8 +32,7 @@ export default function Home() {
     setLoading(true);
     setError(null);
     try {
-      const endpoint = tab === 'following' ? "/blogs/following" : "/blogs";
-      const data = await apiFetch(endpoint);
+      const data = tab === 'following' ? await BlogService.getFollowingBlogs() : await BlogService.getBlogs();
       setBlogs(data);
     } catch (err) {
       console.error("Failed to fetch blogs:", err);

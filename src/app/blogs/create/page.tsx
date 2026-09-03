@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { apiFetch } from "@/lib/api";
+import { BlogService } from "@/services/blog.service";
 
 export default function CreateBlog() {
   const router = useRouter();
@@ -39,10 +39,7 @@ export default function CreateBlog() {
       formData.append("content", content);
       formData.append("image", imageFile);
 
-      await apiFetch("/blogs", {
-        method: "POST",
-        body: formData,
-      });
+      await BlogService.createBlog(formData);
 
       // Redirect back to profile after successful creation
       router.push("/profile");

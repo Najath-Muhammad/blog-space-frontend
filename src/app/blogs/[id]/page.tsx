@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { apiFetch } from "@/lib/api";
+import { BlogService } from "@/services/blog.service";
+import { FollowService } from "@/services/follow.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 
@@ -37,7 +38,7 @@ export default function BlogDetails() {
     const fetchBlog = async () => {
       try {
         const id = params.id as string;
-        const data = await apiFetch(`/blogs/${id}`);
+        const data = await BlogService.getBlogById(id);
         setBlog(data);
       } catch (err) {
         setError("Failed to load the blog post.");
@@ -59,7 +60,7 @@ export default function BlogDetails() {
       if (user.id === authorId) return;
 
       try {
-        const status = await apiFetch(`/users/${authorId}/follow-status`);
+        const status = await FollowService.checkFollowStatus(authorId);
         setIsFollowing(status.isFollowing);
       } catch (err) {
         console.error("Failed to check follow status", err);
@@ -87,9 +88,9 @@ export default function BlogDetails() {
 
     try {
       if (wasFollowing) {
-        await apiFetch(`/users/${authorId}/follow`, { method: 'DELETE' });
+        await FollowService.unfollowUser(authorId);
       } else {
-        await apiFetch(`/users/${authorId}/follow`, { method: 'POST' });
+        await FollowService.followUser(authorId);
       }
     } catch (err) {
       console.error("Failed to toggle follow status", err);
