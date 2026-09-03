@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api";
 import EditProfileModal from "@/components/EditProfileModal";
 import Link from "next/link";
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 interface Blog {
   id: string;
