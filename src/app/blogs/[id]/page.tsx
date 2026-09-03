@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { apiFetch } from "@/lib/api";
+
+interface Author {
+  id: string;
+  name: string;
+  profileImage?: string;
+}
+
+interface Blog {
+  id: string;
+  title: string;
+  content: string;
+  image: string;
+  author: Author | string;
+  createdAt: string;
+}
+
+export default function BlogDetails() {
+  const params = useParams();
+  const router = useRouter();
+  const [blog, setBlog] = useState<Blog | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchBlog = async () => {
+      try {
+        const id = params.id as string;
+        const data = await apiFetch(`/blogs/${id}`);
+        setBlog(data);
+      } catch (err) {
+        setError("Failed to load the blog post.");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (params.id) {
+      fetchBlog();
+    }
+  }, [params.id]);
+
+  if (loading) {
+    return (
+      <div style={{ maxWidth: "800px", margin: "4rem auto", textAlign: "center", color: "var(--text-muted)" }}>
+        Loading story...
+      </div>
+    );
+  }
+
+  if (error || !blog) {
+    return (
+      <div style={{ maxWidth: "800px", margin: "4rem auto", textAlign: "center" }}>
+        <h2 style={{ marginBottom: "1rem" }}>{error || "Blog not found"}</h2>
+        <button 
+          onClick={() => router.push("/")}
+          style={{ padding: "0.5rem 1rem", backgroundColor: "var(--background)", border: "1px solid var(--border-color)", cursor: "pointer", borderRadius: "4px" }}
+        >
+          Go Back Home
+        </button>
+      </div>
+    );
+  }
+
+  const author = typeof blog.author === "object" ? blog.author : { name: "Unknown", profileImage: "" };
+
+  return (
+    <article style={{ maxWidth: "800px", margin: "0 auto", paddingBottom: "4rem" }}>
+      {/* Cover Image */}
+      <div style={{ width: "100%", height: "400px", marginTop: "2rem", borderRadius: "8px", overflow: "hidden", marginBottom: "2rem" }}>
+        <img src={blog.image} alt={blog.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </div>
+
+      {/* Header */}
+      <h1 style={{ fontSize: "3rem", lineHeight: 1.2, marginBottom: "1.5rem", fontWeight: 800 }}>{blog.title}</h1>
+      
+      {/* Author Details */}
+      <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
+        <div style={{ 
+          width: "50px", height: "50px", borderRadius: "50%", 
+          backgroundColor: "var(--background)", overflow: "hidden", 
+          display: "flex", alignItems: "center", justifyContent: "center",
+          border: "1px solid var(--border-color)"
+        }}>
+          {author.profileImage ? (
+            <img src={author.profileImage} alt={author.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <span style={{ fontSize: "1.5rem", color: "var(--text-muted)" }}>{author.name.charAt(0).toUpperCase()}</span>
+          )}
+        </div>
+        <div>
+          <p style={{ fontWeight: 600, fontSize: "1.1rem", margin: 0 }}>{author.name}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", margin: 0 }}>
+            Published on {new Date(blog.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+          </p>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div style={{ fontSize: "1.2rem", lineHeight: 1.8, color: "var(--text-main)", whiteSpace: "pre-wrap" }}>
+        {blog.content}
+      </div>
+    </article>
+  );
+}
