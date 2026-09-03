@@ -25,27 +25,28 @@ export default function Register() {
 
     try {
       // Validate inputs
-      const validatedData = registerSchema.parse({ name, email, password, confirmPassword });
+      const validationResult = registerSchema.safeParse({ name, email, password, confirmPassword });
+      if (!validationResult.success) {
+        setError(validationResult.error.errors[0].message);
+        setLoading(false);
+        return;
+      }
 
       // Register (Don't send confirmPassword to backend)
       await apiFetch("/auth/register", {
         method: "POST",
-        body: JSON.stringify({ name: validatedData.name, email: validatedData.email, password: validatedData.password }),
+        body: JSON.stringify({ name: validationResult.data.name, email: validationResult.data.email, password: validationResult.data.password }),
       });
 
       // Auto login after register
       const loginResponse = await apiFetch("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email: validatedData.email, password: validatedData.password }),
+        body: JSON.stringify({ email: validationResult.data.email, password: validationResult.data.password }),
       });
       
       login(loginResponse);
     } catch (err: any) {
-      if (err instanceof z.ZodError) {
-        setError(err.errors[0].message);
-      } else {
-        setError(err.message || "Registration failed");
-      }
+      setError(err.message || "Registration failed");
     } finally {
       setLoading(false);
     }
