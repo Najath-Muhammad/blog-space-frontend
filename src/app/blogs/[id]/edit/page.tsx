@@ -98,6 +98,7 @@ export default function EditBlog() {
       await apiFetch(`/blogs/${params.id}`, {
         method: "DELETE",
       });
+      router.refresh();
       router.push("/profile");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete blog");
