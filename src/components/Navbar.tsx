@@ -10,6 +10,23 @@ export default function Navbar() {
   const pathname = usePathname();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  // Load theme on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("theme") as "light" | "dark" | null;
+    if (saved) {
+      setTheme(saved);
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+    document.documentElement.setAttribute("data-theme", newTheme);
+  };
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -112,9 +129,21 @@ export default function Navbar() {
                       <Link href="/profile" onClick={() => setDropdownOpen(false)} style={{ padding: "0.75rem 1.25rem", textDecoration: "none", color: "var(--text-main)", fontWeight: 500, fontSize: "0.95rem" }}>
                         My Profile
                       </Link>
-                      <Link href="/settings" onClick={() => setDropdownOpen(false)} style={{ padding: "0.75rem 1.25rem", textDecoration: "none", color: "var(--text-main)", fontWeight: 500, fontSize: "0.95rem" }}>
-                        Settings
-                      </Link>
+                      <button 
+                        onClick={(e) => { 
+                          toggleTheme(); 
+                        }}
+                        style={{ 
+                          width: "100%", background: "none", border: "none", padding: "0.75rem 1.25rem", 
+                          cursor: "pointer", textAlign: "left", fontSize: "0.95rem",
+                          color: "var(--text-main)", fontWeight: 500, display: "flex", justifyContent: "space-between", alignItems: "center"
+                        }}
+                      >
+                        Dark Theme
+                        <span style={{ fontSize: "1.1rem" }}>
+                          {theme === 'dark' ? '🌒' : '☀️'}
+                        </span>
+                      </button>
                     </div>
                     
                     <div style={{ borderTop: "1px solid var(--border-color)", padding: "0.5rem 0" }}>
