@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         const userData = await apiFetch('/auth/me');
         setUser(userData);
-      } catch (error) {
+      } catch (_) {
         setUser(null);
       } finally {
         setLoading(false);

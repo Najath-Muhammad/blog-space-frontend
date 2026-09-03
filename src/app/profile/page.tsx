@@ -16,11 +16,6 @@ export default function Profile() {
       const updatedUser = await apiFetch('/users/profile', {
         method: 'PATCH',
         body: formData,
-        // Don't set Content-Type header when sending FormData, browser sets it automatically with boundary
-        headers: {
-          // Remove default application/json header
-          'Content-Type': undefined as any
-        }
       });
       updateUser(updatedUser);
     } catch (error) {

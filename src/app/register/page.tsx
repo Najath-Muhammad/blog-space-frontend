@@ -4,7 +4,6 @@ import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
-import { z } from "zod";
 import { registerSchema } from "@/validators/auth.validator";
 
 export default function Register() {
@@ -45,8 +44,8 @@ export default function Register() {
       });
       
       login(loginResponse);
-    } catch (err: any) {
-      setError(err.message || "Registration failed");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setLoading(false);
     }

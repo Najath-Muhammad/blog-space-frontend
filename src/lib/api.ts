@@ -2,15 +2,14 @@ const API_URL = 'http://localhost:5000/api';
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   options.credentials = 'include';
-  options.headers = {
-    ...(options.headers as any)?.['Content-Type'] !== undefined ? {} : { 'Content-Type': 'application/json' },
-    ...options.headers,
-  };
-
-  // If Content-Type is explicitly set to undefined (e.g. for FormData), delete it
-  if ((options.headers as any)['Content-Type'] === undefined) {
-    delete (options.headers as any)['Content-Type'];
+  const headers = new Headers(options.headers || {});
+  
+  // Set Content-Type to application/json by default, unless it's FormData
+  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
   }
+
+  options.headers = headers;
 
   let response = await fetch(`${API_URL}${endpoint}`, options);
 
