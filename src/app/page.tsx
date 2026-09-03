@@ -26,11 +26,14 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
-  const fetchBlogs = async () => {
+  const [activeTab, setActiveTab] = useState<'for-you' | 'following'>('for-you');
+
+  const fetchBlogs = async (tab: 'for-you' | 'following') => {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiFetch("/blogs");
+      const endpoint = tab === 'following' ? "/blogs/following" : "/blogs";
+      const data = await apiFetch(endpoint);
       setBlogs(data);
     } catch (err) {
       console.error("Failed to fetch blogs:", err);
@@ -41,8 +44,13 @@ export default function Home() {
   };
 
   useEffect(() => {
-    fetchBlogs();
-  }, []);
+    if (activeTab === 'following' && !user) {
+      setBlogs([]);
+      setLoading(false);
+      return;
+    }
+    fetchBlogs(activeTab);
+  }, [activeTab, user]);
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "var(--background)", paddingBottom: "6rem" }}>
@@ -93,16 +101,32 @@ export default function Home() {
       {/* Main Content */}
       <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "3rem 1.5rem" }}>
         
-        <h2 style={{ 
-          fontSize: "1.5rem", 
-          fontWeight: 700, 
-          marginBottom: "2rem",
-          color: "var(--text-main)",
-          paddingBottom: "1rem",
-          borderBottom: "1px solid var(--border-color)"
-        }}>
-          Recent Blogs
-        </h2>
+        <div style={{ display: "flex", gap: "2rem", marginBottom: "2rem", borderBottom: "1px solid var(--border-color)" }}>
+          <button 
+            onClick={() => setActiveTab('for-you')}
+            style={{ 
+              background: "none", border: "none", 
+              paddingBottom: "0.75rem", cursor: "pointer",
+              fontSize: "1.1rem", fontWeight: activeTab === 'for-you' ? 700 : 500,
+              color: activeTab === 'for-you' ? "var(--text-main)" : "var(--text-muted)",
+              borderBottom: activeTab === 'for-you' ? "2px solid var(--text-main)" : "2px solid transparent",
+              transition: "all 0.2s"
+            }}>
+            For You
+          </button>
+          <button 
+            onClick={() => setActiveTab('following')}
+            style={{ 
+              background: "none", border: "none", 
+              paddingBottom: "0.75rem", cursor: "pointer",
+              fontSize: "1.1rem", fontWeight: activeTab === 'following' ? 700 : 500,
+              color: activeTab === 'following' ? "var(--text-main)" : "var(--text-muted)",
+              borderBottom: activeTab === 'following' ? "2px solid var(--text-main)" : "2px solid transparent",
+              transition: "all 0.2s"
+            }}>
+            Following
+          </button>
+        </div>
 
         {loading ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
@@ -129,7 +153,7 @@ export default function Home() {
         ) : error ? (
           <div style={{ textAlign: "center", padding: "4rem 2rem", backgroundColor: "var(--surface)", borderRadius: "12px", border: "1px solid var(--border-color)" }}>
             <p style={{ color: "#e11d48", fontSize: "1.1rem", marginBottom: "1.5rem" }}>{error}</p>
-            <button onClick={fetchBlogs} style={{
+            <button onClick={() => fetchBlogs(activeTab)} style={{
               padding: "0.5rem 1.5rem",
               backgroundColor: "transparent",
               color: "var(--text-main)",
@@ -141,6 +165,31 @@ export default function Home() {
               Try Again
             </button>
           </div>
+        ) : activeTab === 'following' && !user ? (
+          <div style={{ 
+            textAlign: "center", padding: "5rem 2rem", 
+            backgroundColor: "var(--surface)",
+            border: "1px solid var(--border-color)", 
+            borderRadius: "12px",
+            display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem"
+          }}>
+            <h3 style={{ fontSize: "1.5rem", color: "var(--text-main)" }}>Personalize your feed</h3>
+            <p style={{ color: "var(--text-muted)", fontSize: "1.1rem", marginBottom: "1rem", maxWidth: "400px", lineHeight: 1.5 }}>
+              Log in to see stories from the authors you follow.
+            </p>
+            <Link href="/login" style={{
+                padding: "0.75rem 2rem",
+                backgroundColor: "var(--text-main)",
+                color: "var(--primary)",
+                border: "none",
+                borderRadius: "6px",
+                textDecoration: "none",
+                fontWeight: 600,
+                display: "inline-block"
+              }}>
+              Log In
+            </Link>
+          </div>
         ) : blogs.length === 0 ? (
           <div style={{ 
             textAlign: "center", padding: "5rem 2rem", 
@@ -149,11 +198,20 @@ export default function Home() {
             borderRadius: "12px",
             display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem"
           }}>
-            <h3 style={{ fontSize: "1.5rem", color: "var(--text-main)" }}>No stories yet</h3>
+            <h3 style={{ fontSize: "1.5rem", color: "var(--text-main)" }}>{activeTab === 'following' ? "Your feed is quiet" : "No stories yet"}</h3>
             <p style={{ color: "var(--text-muted)", fontSize: "1.1rem", marginBottom: "1rem" }}>
-              Be the first person to share something with the BlogSpace community.
+              {activeTab === 'following' 
+                ? "You aren't following anyone yet, or they haven't published any blogs." 
+                : "Be the first person to share something with the BlogSpace community."}
             </p>
-            <Link href="/blogs/create" style={{
+            <Link href={activeTab === 'following' ? "/" : "/blogs/create"} 
+              onClick={(e) => {
+                if (activeTab === 'following') {
+                  e.preventDefault();
+                  setActiveTab('for-you');
+                }
+              }}
+              style={{
                 padding: "0.75rem 2rem",
                 backgroundColor: "var(--accent)",
                 color: "var(--primary)",
@@ -163,7 +221,7 @@ export default function Home() {
                 fontWeight: 600,
                 display: "inline-block"
               }}>
-              Create Your First Blog
+              {activeTab === 'following' ? "Discover Authors" : "Create Your First Blog"}
             </Link>
           </div>
         ) : (
