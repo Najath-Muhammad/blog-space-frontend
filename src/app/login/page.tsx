@@ -23,7 +23,7 @@ export default function Login() {
     try {
       const validationResult = loginSchema.safeParse({ email, password });
       if (!validationResult.success) {
-        setError(validationResult.error.errors[0].message);
+        setError(validationResult.error.issues[0].message);
         setLoading(false);
         return;
       }

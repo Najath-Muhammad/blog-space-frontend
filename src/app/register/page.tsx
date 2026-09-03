@@ -27,7 +27,7 @@ export default function Register() {
       // Validate inputs
       const validationResult = registerSchema.safeParse({ name, email, password, confirmPassword });
       if (!validationResult.success) {
-        setError(validationResult.error.errors[0].message);
+        setError(validationResult.error.issues[0].message);
         setLoading(false);
         return;
       }
