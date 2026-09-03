@@ -28,6 +28,9 @@ export default function BlogDetails() {
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
 
   useEffect(() => {
     const fetchBlog = async () => {
@@ -47,6 +50,49 @@ export default function BlogDetails() {
       fetchBlog();
     }
   }, [params.id]);
+
+  useEffect(() => {
+    const checkFollowStatus = async () => {
+      if (!user || !blog) return;
+      const authorId = typeof blog.author === "object" ? blog.author.id : blog.author;
+      if (user.id === authorId) return;
+
+      try {
+        const status = await apiFetch(`/users/${authorId}/follow-status`);
+        setIsFollowing(status.isFollowing);
+      } catch (err) {
+        console.error("Failed to check follow status", err);
+      }
+    };
+
+    checkFollowStatus();
+  }, [user, blog]);
+
+  const handleFollowToggle = async () => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    
+    if (!blog) return;
+    const authorId = typeof blog.author === "object" ? blog.author.id : blog.author;
+
+    setFollowLoading(true);
+    try {
+      if (isFollowing) {
+        await apiFetch(`/users/${authorId}/follow`, { method: 'DELETE' });
+        setIsFollowing(false);
+      } else {
+        await apiFetch(`/users/${authorId}/follow`, { method: 'POST' });
+        setIsFollowing(true);
+      }
+    } catch (err) {
+      console.error("Failed to toggle follow status", err);
+      alert("Something went wrong");
+    } finally {
+      setFollowLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -102,7 +148,7 @@ export default function BlogDetails() {
       <h1 style={{ fontSize: "3rem", lineHeight: 1.2, marginBottom: "1.5rem", fontWeight: 800 }}>{blog.title}</h1>
       
       {/* Author Details */}
-      <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "2.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
         <Link href={`/author/${author.id}`} style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "1rem", color: "inherit" }}>
           <div style={{ 
             width: "50px", height: "50px", borderRadius: "50%", 
@@ -127,6 +173,27 @@ export default function BlogDetails() {
             </p>
           </div>
         </Link>
+
+        {/* Follow Button (only if not author) */}
+        {!isAuthor && (
+          <button 
+            onClick={handleFollowToggle}
+            disabled={followLoading}
+            style={{
+              padding: "0.4rem 1.2rem",
+              backgroundColor: isFollowing ? "var(--background)" : "var(--text-main)",
+              color: isFollowing ? "var(--text-main)" : "var(--primary)",
+              border: isFollowing ? "1px solid var(--border-color)" : "none",
+              borderRadius: "20px",
+              cursor: followLoading ? "not-allowed" : "pointer",
+              fontWeight: 600,
+              fontSize: "0.85rem",
+              transition: "all 0.2s"
+            }}
+          >
+            {followLoading ? "..." : isFollowing ? "Following" : "Follow"}
+          </button>
+        )}
       </div>
 
       {/* Content */}
