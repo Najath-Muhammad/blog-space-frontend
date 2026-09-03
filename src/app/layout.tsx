@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "A modern and minimal Blog Management Platform",
 };
 
+import { AuthProvider } from "@/context/AuthContext";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -18,10 +20,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <Navbar />
-        <main className="main-content">
-          <div className="container">{children}</div>
-        </main>
+        <AuthProvider>
+          <Navbar />
+          <main className="main-content">
+            <div className="container">{children}</div>
+          </main>
+        </AuthProvider>
       </body>
     </html>
   );
