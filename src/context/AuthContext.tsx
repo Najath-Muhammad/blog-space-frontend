@@ -3,13 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AuthService } from '../services/auth.service';
 import { useRouter } from 'next/navigation';
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  profileImage?: string;
-}
+import { User } from '@/types';
 
 interface AuthContextType {
   user: User | null;

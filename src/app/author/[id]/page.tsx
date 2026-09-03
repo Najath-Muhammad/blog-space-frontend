@@ -7,25 +7,7 @@ import { FollowService } from "@/services/follow.service";
 import { UserService } from "@/services/user.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
-
-interface Author {
-  id: string;
-  name: string;
-  profileImage?: string;
-}
-
-interface FollowStats {
-  followers: number;
-  following: number;
-}
-
-interface Blog {
-  id: string;
-  title: string;
-  content: string;
-  image: string;
-  createdAt: string;
-}
+import { Author, FollowStats, Blog } from "@/types";
 
 export default function AuthorProfile() {
   const params = useParams();

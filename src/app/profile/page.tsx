@@ -10,14 +10,7 @@ import EditProfileModal from "@/components/EditProfileModal";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-
-interface Blog {
-  id: string;
-  title: string;
-  content: string;
-  image: string;
-  createdAt: string;
-}
+import { Blog } from "@/types";
 
 export default function Profile() {
   const { user, updateUser } = useAuth();

@@ -6,21 +6,7 @@ import { BlogService } from "@/services/blog.service";
 import { FollowService } from "@/services/follow.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
-
-interface Author {
-  id: string;
-  name: string;
-  profileImage?: string;
-}
-
-interface Blog {
-  id: string;
-  title: string;
-  content: string;
-  image: string;
-  author: Author | string;
-  createdAt: string;
-}
+import { Author, Blog } from "@/types";
 
 export default function BlogDetails() {
   const params = useParams();
@@ -55,9 +41,9 @@ export default function BlogDetails() {
 
   useEffect(() => {
     const checkFollowStatus = async () => {
-      if (!user || !blog) return;
+      if (!user || !blog || !blog.author) return;
       const authorId = typeof blog.author === "object" ? blog.author.id : blog.author;
-      if (user.id === authorId) return;
+      if (!authorId || user.id === authorId) return;
 
       try {
         const status = await FollowService.checkFollowStatus(authorId);
@@ -76,8 +62,9 @@ export default function BlogDetails() {
       return;
     }
     
-    if (!blog) return;
+    if (!blog || !blog.author) return;
     const authorId = typeof blog.author === "object" ? blog.author.id : blog.author;
+    if (!authorId) return;
 
     setFollowLoading(true);
     setFollowError("");
