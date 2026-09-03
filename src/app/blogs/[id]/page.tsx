@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import Link from "next/link";
 
 interface Author {
   id: string;
@@ -22,6 +24,7 @@ interface Blog {
 export default function BlogDetails() {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuth();
   const [blog, setBlog] = useState<Blog | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,10 +70,29 @@ export default function BlogDetails() {
     );
   }
 
-  const author = typeof blog.author === "object" ? blog.author : { name: "Unknown", profileImage: "" };
+  const author = typeof blog.author === "object" ? blog.author : { id: "", name: "Unknown", profileImage: "" };
+  const isAuthor = user && user.id === author.id;
 
   return (
     <article style={{ maxWidth: "800px", margin: "0 auto", paddingBottom: "4rem" }}>
+      {/* Action Bar */}
+      {isAuthor && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1rem" }}>
+          <Link href={`/blogs/${blog.id}/edit`} style={{
+            padding: "0.5rem 1.5rem",
+            backgroundColor: "var(--background)",
+            color: "var(--text-main)",
+            border: "1px solid var(--border-color)",
+            borderRadius: "4px",
+            textDecoration: "none",
+            fontWeight: 500,
+            fontSize: "0.9rem"
+          }}>
+            Edit Blog
+          </Link>
+        </div>
+      )}
+
       {/* Cover Image */}
       <div style={{ width: "100%", height: "400px", marginTop: "2rem", borderRadius: "8px", overflow: "hidden", marginBottom: "2rem" }}>
         <img src={blog.image} alt={blog.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
