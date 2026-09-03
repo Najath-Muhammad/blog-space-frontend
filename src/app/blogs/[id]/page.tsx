@@ -31,6 +31,7 @@ export default function BlogDetails() {
   
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
+  const [followError, setFollowError] = useState("");
 
   useEffect(() => {
     const fetchBlog = async () => {
@@ -78,17 +79,24 @@ export default function BlogDetails() {
     const authorId = typeof blog.author === "object" ? blog.author.id : blog.author;
 
     setFollowLoading(true);
+    setFollowError("");
+    const wasFollowing = isFollowing;
+    
+    // Optimistic Update
+    setIsFollowing(!wasFollowing);
+
     try {
-      if (isFollowing) {
+      if (wasFollowing) {
         await apiFetch(`/users/${authorId}/follow`, { method: 'DELETE' });
-        setIsFollowing(false);
       } else {
         await apiFetch(`/users/${authorId}/follow`, { method: 'POST' });
-        setIsFollowing(true);
       }
     } catch (err) {
       console.error("Failed to toggle follow status", err);
-      alert("Something went wrong");
+      // Rollback Optimistic Update
+      setIsFollowing(wasFollowing);
+      setFollowError("Unable to follow. Try again.");
+      setTimeout(() => setFollowError(""), 3000);
     } finally {
       setFollowLoading(false);
     }
@@ -148,7 +156,7 @@ export default function BlogDetails() {
       <h1 style={{ fontSize: "3rem", lineHeight: 1.2, marginBottom: "1.5rem", fontWeight: 800 }}>{blog.title}</h1>
       
       {/* Author Details */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "2.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "2.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--border-color)" }}>
         <Link href={`/author/${author.id}`} style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "1rem", color: "inherit" }}>
           <div style={{ 
             width: "50px", height: "50px", borderRadius: "50%", 
@@ -176,23 +184,30 @@ export default function BlogDetails() {
 
         {/* Follow Button (only if not author) */}
         {!isAuthor && (
-          <button 
-            onClick={handleFollowToggle}
-            disabled={followLoading}
-            style={{
-              padding: "0.4rem 1.2rem",
-              backgroundColor: isFollowing ? "var(--background)" : "var(--text-main)",
-              color: isFollowing ? "var(--text-main)" : "var(--primary)",
-              border: isFollowing ? "1px solid var(--border-color)" : "none",
-              borderRadius: "20px",
-              cursor: followLoading ? "not-allowed" : "pointer",
-              fontWeight: 600,
-              fontSize: "0.85rem",
-              transition: "all 0.2s"
-            }}
-          >
-            {followLoading ? "..." : isFollowing ? "Following" : "Follow"}
-          </button>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.5rem" }}>
+            <button 
+              onClick={handleFollowToggle}
+              disabled={followLoading}
+              style={{
+                padding: "0.4rem 1.2rem",
+                backgroundColor: isFollowing ? "var(--background)" : "var(--text-main)",
+                color: isFollowing ? "var(--text-main)" : "var(--primary)",
+                border: isFollowing ? "1px solid var(--border-color)" : "none",
+                borderRadius: "20px",
+                cursor: followLoading ? "not-allowed" : "pointer",
+                fontWeight: 600,
+                fontSize: "0.85rem",
+                transition: "all 0.2s"
+              }}
+            >
+              {followLoading ? "Loading..." : isFollowing ? "Following" : "Follow"}
+            </button>
+            {followError && (
+              <span style={{ color: "#e11d48", fontSize: "0.8rem", fontWeight: 500 }}>
+                {followError}
+              </span>
+            )}
+          </div>
         )}
       </div>
 

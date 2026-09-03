@@ -36,6 +36,7 @@ export default function AuthorProfile() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [followLoading, setFollowLoading] = useState(false);
+  const [followError, setFollowError] = useState("");
   const [error, setError] = useState("");
 
   const authorId = params.id as string;
@@ -80,19 +81,31 @@ export default function AuthorProfile() {
     }
 
     setFollowLoading(true);
+    setFollowError("");
+    const wasFollowing = isFollowing;
+
+    // Optimistic Update
+    if (wasFollowing) {
+      setIsFollowing(false);
+      setStats(prev => ({ ...prev, followers: prev.followers - 1 }));
+    } else {
+      setIsFollowing(true);
+      setStats(prev => ({ ...prev, followers: prev.followers + 1 }));
+    }
+
     try {
-      if (isFollowing) {
+      if (wasFollowing) {
         await apiFetch(`/users/${authorId}/follow`, { method: 'DELETE' });
-        setIsFollowing(false);
-        setStats(prev => ({ ...prev, followers: prev.followers - 1 }));
       } else {
         await apiFetch(`/users/${authorId}/follow`, { method: 'POST' });
-        setIsFollowing(true);
-        setStats(prev => ({ ...prev, followers: prev.followers + 1 }));
       }
     } catch (err) {
       console.error("Failed to toggle follow status", err);
-      alert("Something went wrong");
+      // Rollback Optimistic Update
+      setIsFollowing(wasFollowing);
+      setStats(prev => ({ ...prev, followers: wasFollowing ? prev.followers + 1 : prev.followers - 1 }));
+      setFollowError("Unable to follow. Try again.");
+      setTimeout(() => setFollowError(""), 3000);
     } finally {
       setFollowLoading(false);
     }
@@ -114,7 +127,7 @@ export default function AuthorProfile() {
     <div style={{ display: "flex", flexDirection: "column", gap: "3rem", paddingTop: "2rem" }}>
       
       {/* Author Header Card */}
-      <div className="card" style={{ display: "flex", alignItems: "center", gap: "2rem" }}>
+      <div className="card" style={{ display: "flex", alignItems: "center", gap: "2rem", flexWrap: "wrap" }}>
         <div style={{ 
           width: "120px", height: "120px", borderRadius: "50%", 
           backgroundColor: "var(--background)", overflow: "hidden", 
@@ -137,23 +150,30 @@ export default function AuthorProfile() {
             <span><strong style={{ color: "var(--text-main)" }}>{stats.following}</strong> Following</span>
           </div>
 
-          <button 
-            onClick={handleFollowToggle}
-            disabled={followLoading}
-            style={{
-              padding: "0.5rem 1.5rem",
-              backgroundColor: isFollowing ? "var(--background)" : "var(--text-main)",
-              color: isFollowing ? "var(--text-main)" : "var(--primary)",
-              border: isFollowing ? "1px solid var(--border-color)" : "none",
-              borderRadius: "20px",
-              cursor: followLoading ? "not-allowed" : "pointer",
-              fontWeight: 600,
-              fontSize: "0.95rem",
-              transition: "all 0.2s"
-            }}
-          >
-            {followLoading ? "..." : isFollowing ? "Following" : "Follow"}
-          </button>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "0.5rem" }}>
+              <button 
+                onClick={handleFollowToggle}
+                disabled={followLoading}
+                style={{
+                  padding: "0.5rem 1.5rem",
+                  backgroundColor: isFollowing ? "var(--background)" : "var(--text-main)",
+                  color: isFollowing ? "var(--text-main)" : "var(--primary)",
+                  border: isFollowing ? "1px solid var(--border-color)" : "none",
+                  borderRadius: "20px",
+                  cursor: followLoading ? "not-allowed" : "pointer",
+                  fontWeight: 600,
+                  fontSize: "0.95rem",
+                  transition: "all 0.2s"
+                }}
+              >
+                {followLoading ? "Loading..." : isFollowing ? "Following" : "Follow"}
+              </button>
+              {followError && (
+                <span style={{ color: "#e11d48", fontSize: "0.85rem", fontWeight: 500 }}>
+                  {followError}
+                </span>
+              )}
+            </div>
         </div>
       </div>
 
