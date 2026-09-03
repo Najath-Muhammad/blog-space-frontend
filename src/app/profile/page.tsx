@@ -128,9 +128,27 @@ export default function Profile() {
                       <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", marginBottom: "1rem" }}>
                         {new Date(blog.createdAt).toLocaleDateString()}
                       </p>
-                      <p style={{ color: "var(--text-main)", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                      <p style={{ color: "var(--text-main)", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: "1.5rem", flex: 1 }}>
                         {blog.content}
                       </p>
+                      
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "auto", paddingTop: "1rem", borderTop: "1px solid var(--border-color)" }}>
+                        <Link href={`/blogs/${blog.id}`} style={{ color: "var(--primary)", textDecoration: "none", fontWeight: 500, fontSize: "0.9rem" }}>
+                          Read Post
+                        </Link>
+                        <Link href={`/blogs/${blog.id}/edit`} style={{ 
+                          color: "var(--text-main)", 
+                          textDecoration: "none", 
+                          fontWeight: 500, 
+                          fontSize: "0.9rem",
+                          padding: "0.3rem 0.8rem",
+                          border: "1px solid var(--border-color)",
+                          borderRadius: "4px",
+                          backgroundColor: "var(--background)"
+                        }}>
+                          Edit
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 ))}
