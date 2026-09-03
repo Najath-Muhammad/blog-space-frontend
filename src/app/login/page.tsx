@@ -100,7 +100,7 @@ export default function Login() {
           </button>
         </form>
         <p style={{ marginTop: "1rem", textAlign: "center", fontSize: "0.9rem" }}>
-          Don't have an account? <Link href="/register" style={{ textDecoration: "underline" }}>Register here</Link>
+          Don&apos;t have an account? <Link href="/register" style={{ textDecoration: "underline" }}>Register here</Link>
         </p>
       </div>
     </div>

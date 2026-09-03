@@ -30,6 +30,7 @@ export default function Home() {
 
   useEffect(() => {
     if (activeTab === 'following' && !user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setBlogs([]);
       setLoading(false);
       return;

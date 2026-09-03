@@ -1,14 +1,14 @@
 import { apiFetch } from "@/lib/api";
 
 export const AuthService = {
-  login: async (data: any) => {
+  login: async (data: Record<string, string>) => {
     return apiFetch("/auth/login", {
       method: "POST",
       body: JSON.stringify(data),
     });
   },
 
-  register: async (data: any) => {
+  register: async (data: Record<string, string>) => {
     return apiFetch("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),

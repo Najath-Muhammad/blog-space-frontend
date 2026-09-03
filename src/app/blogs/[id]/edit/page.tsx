@@ -251,7 +251,7 @@ export default function EditBlog() {
               </div>
               <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem" }}>Delete this blog?</h2>
               <p style={{ color: "var(--text-muted)", marginBottom: "2rem", lineHeight: 1.5 }}>
-                Are you sure you want to delete <strong>"{title}"</strong>? This action cannot be undone and will permanently remove it from the platform.
+                Are you sure you want to delete <strong>&quot;{title}&quot;</strong>? This action cannot be undone and will permanently remove it from the platform.
               </p>
               
               <div style={{ display: "flex", gap: "1rem" }}>

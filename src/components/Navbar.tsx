@@ -16,6 +16,7 @@ export default function Navbar() {
   useEffect(() => {
     const saved = localStorage.getItem("theme") as "light" | "dark" | null;
     if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTheme(saved);
       document.documentElement.setAttribute("data-theme", saved);
     }
