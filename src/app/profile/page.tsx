@@ -6,10 +6,37 @@ import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import EditProfileModal from "@/components/EditProfileModal";
 import Link from "next/link";
+import { useEffect } from "react";
+
+interface Blog {
+  id: string;
+  title: string;
+  content: string;
+  image: string;
+  createdAt: string;
+}
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [loadingBlogs, setLoadingBlogs] = useState(true);
+
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      try {
+        const data = await apiFetch('/blogs/me');
+        setBlogs(data);
+      } catch (error) {
+        console.error("Failed to fetch blogs:", error);
+      } finally {
+        setLoadingBlogs(false);
+      }
+    };
+    if (user) {
+      fetchBlogs();
+    }
+  }, [user]);
 
   const handleUpdateProfile = async (formData: FormData) => {
     try {
@@ -67,25 +94,62 @@ export default function Profile() {
         <div>
           <h2 style={{ paddingBottom: "1rem", borderBottom: "1px solid var(--border-color)", marginBottom: "2rem" }}>My Blogs</h2>
           
-          {/* Empty State */}
-          <div style={{ 
-            textAlign: "center", padding: "4rem 2rem", 
-            border: "1px dashed var(--border-color)", borderRadius: "8px",
-            display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem"
-          }}>
-            <p style={{ color: "var(--text-muted)", fontSize: "1.2rem" }}>No blogs yet.</p>
-            <Link href="/blogs/create" style={{
-                padding: "0.75rem 2rem",
-                backgroundColor: "var(--text-main)",
-                color: "var(--primary)",
-                border: "none",
-                borderRadius: "4px",
-                textDecoration: "none",
-                display: "inline-block"
-              }}>
-              Create Blog
-            </Link>
-          </div>
+          {/* Blogs List */}
+          {loadingBlogs ? (
+            <div style={{ textAlign: "center", padding: "2rem" }}>Loading blogs...</div>
+          ) : blogs.length === 0 ? (
+            /* Empty State */
+            <div style={{ 
+              textAlign: "center", padding: "4rem 2rem", 
+              border: "1px dashed var(--border-color)", borderRadius: "8px",
+              display: "flex", flexDirection: "column", alignItems: "center", gap: "1rem"
+            }}>
+              <p style={{ color: "var(--text-muted)", fontSize: "1.2rem" }}>No blogs yet.</p>
+              <Link href="/blogs/create" style={{
+                  padding: "0.75rem 2rem",
+                  backgroundColor: "var(--text-main)",
+                  color: "var(--primary)",
+                  border: "none",
+                  borderRadius: "4px",
+                  textDecoration: "none",
+                  display: "inline-block"
+                }}>
+                Create Blog
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "2rem", marginBottom: "2rem" }}>
+                {blogs.map(blog => (
+                  <div key={blog.id} className="card" style={{ display: "flex", flexDirection: "column", padding: 0, overflow: "hidden" }}>
+                    <img src={blog.image} alt={blog.title} style={{ width: "100%", height: "200px", objectFit: "cover" }} />
+                    <div style={{ padding: "1.5rem" }}>
+                      <h3 style={{ marginBottom: "0.5rem" }}>{blog.title}</h3>
+                      <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", marginBottom: "1rem" }}>
+                        {new Date(blog.createdAt).toLocaleDateString()}
+                      </p>
+                      <p style={{ color: "var(--text-main)", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                        {blog.content}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ textAlign: "center" }}>
+                <Link href="/blogs/create" style={{
+                    padding: "0.75rem 2rem",
+                    backgroundColor: "var(--text-main)",
+                    color: "var(--primary)",
+                    border: "none",
+                    borderRadius: "4px",
+                    textDecoration: "none",
+                    display: "inline-block"
+                  }}>
+                  Create Another Blog
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
 
       </div>
