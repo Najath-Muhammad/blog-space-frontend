@@ -6,7 +6,7 @@ import { BlogService } from "@/services/blog.service";
 import { FollowService } from "@/services/follow.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
-import { Author, Blog } from "@/types";
+import { Blog } from "@/types";
 
 export default function BlogDetails() {
   const params = useParams();

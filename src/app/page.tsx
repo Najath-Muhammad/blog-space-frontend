@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BlogService } from "@/services/blog.service";
 import { useAuth } from "@/context/AuthContext";
-import { Author, Blog } from "@/types";
+import { Blog } from "@/types";
 
 export default function Home() {
   const [blogs, setBlogs] = useState<Blog[]>([]);

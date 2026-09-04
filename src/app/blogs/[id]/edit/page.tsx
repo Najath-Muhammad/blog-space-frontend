@@ -40,7 +40,7 @@ export default function EditBlog() {
         setTitle(data.title);
         setContent(data.content);
         setExistingImage(data.image);
-      } catch (err) {
+      } catch (_err) {
         setError("Failed to load the blog post.");
       } finally {
         setLoading(false);
@@ -82,8 +82,8 @@ export default function EditBlog() {
       await BlogService.updateBlog(params.id as string, formData);
 
       router.push(`/blogs/${params.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update blog");
+    } catch (_err) {
+      setError(_err instanceof Error ? _err.message : "Failed to update blog");
     } finally {
       setSaving(false);
     }
@@ -95,8 +95,8 @@ export default function EditBlog() {
       await BlogService.deleteBlog(params.id as string);
       router.refresh();
       router.push("/profile");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete blog");
+    } catch (_err) {
+      setError(_err instanceof Error ? _err.message : "Failed to delete blog");
       setDeleting(false);
       setShowDeleteModal(false);
     }

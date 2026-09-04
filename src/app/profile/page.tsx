@@ -9,13 +9,11 @@ import { UserService } from "@/services/user.service";
 import EditProfileModal from "@/components/EditProfileModal";
 import Link from "next/link";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Blog } from "@/types";
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
-  const router = useRouter();
-  const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [stats, setStats] = useState({ followers: 0, following: 0 });
   const [loadingBlogs, setLoadingBlogs] = useState(true);

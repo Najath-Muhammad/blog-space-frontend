@@ -132,7 +132,7 @@ export default function Navbar() {
                         My Profile
                       </Link>
                       <button 
-                        onClick={(e) => { 
+                        onClick={(_e) => { 
                           toggleTheme(); 
                         }}
                         style={{ 

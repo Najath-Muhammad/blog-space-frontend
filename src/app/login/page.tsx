@@ -4,7 +4,6 @@ import { useState } from "react";
 import { AuthService } from "@/services/auth.service";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
-import { z } from "zod";
 import { loginSchema } from "@/validators/auth.validator";
 
 export default function Login() {
